@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Argento Frame — Your Vision, Framed.</title>
+<meta name="description" content="Scenario to storyboard in seconds. AI-powered pre-production for every filmmaker."/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:16px;scroll-behavior:smooth;}
+
+:root{
+  --bg:     #08080F;
+  --bg2:    #0C0C16;
+  --bg3:    #111120;
+  --bg4:    #16162A;
+  --border: #1C1C2E;
+  --b2:     #242436;
+
+  --gold:   #C9A84C;
+  --gold-l: #DDB96A;
+  --gold-d: #7A6030;
+  --gold-g: rgba(201,168,76,.08);
+
+  --white:  #FFFFFF;
+  --off:    #E8E5E0;
+  --silver: #A8A5A0;
+  --muted:  #585450;
+  --dim:    #2C2C24;
+
+  --f: 'Inter', sans-serif;
+  --r: 14px;
+  --ease: cubic-bezier(.25,.46,.45,.94);
+}
+
+body{font-family:var(--f);background:var(--bg);color:var(--off);
+  overflow-x:hidden;-webkit-font-smoothing:antialiased;line-height:1;}
+::-webkit-scrollbar{width:2px;}
+::-webkit-scrollbar-thumb{background:var(--b2);}
+
+/* progress bar */
+#bar{position:fixed;top:0;left:0;height:1px;width:0%;z-index:999;
+  background:linear-gradient(90deg,var(--gold-d),var(--gold-l),var(--gold-d));}
+
+/* ══════════ NAV ══════════ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 64px;
+  transition:padding .4s;
+}
+nav::before{content:'';position:absolute;inset:0;z-index:-1;
+  background:transparent;backdrop-filter:blur(0);
+  border-bottom:1px solid transparent;
+  transition:all .4s;}
+nav.s::before{background:rgba(8,8,15,.88);backdrop-filter:blur(24px);
+  border-color:var(--border);}
+nav.s{padding:14px 64px;}
+
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;}
+.logo-ico{width:26px;height:26px;flex-shrink:0;}
+.logo-txt{font-size:.78rem;font-weight:700;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--white);}
+.logo-sub{font-size:.42rem;letter-spacing:.28em;text-transform:uppercase;
+  color:var(--gold-d);display:block;margin-top:3px;}
+
+.nav-links{display:flex;gap:36px;list-style:none;}
+.nav-links a{font-size:.7rem;font-weight:500;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--silver);text-decoration:none;
+  transition:color .25s;}
+.nav-links a:hover{color:var(--white);}
+
+.nav-cta{padding:8px 20px;background:transparent;
+  border:1px solid var(--b2);border-radius:6px;
+  color:var(--silver);font-family:var(--f);
+  font-size:.68rem;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;cursor:pointer;
+  transition:all .25s;}
+.nav-cta:hover{border-color:var(--gold);color:var(--gold);}
+
+/* ══════════ HERO ══════════ */
+#hero{
+  min-height:100vh;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:120px 24px 80px;
+  text-align:center;gap:0;
+}
+
+/* bg */
+.h-bg{position:absolute;inset:0;background:#000;}
+.h-bg::after{content:'';position:absolute;
+  top:0;left:50%;transform:translateX(-50%);
+  width:900px;height:600px;
+  background:radial-gradient(ellipse at 50% 0%,rgba(201,168,76,.07) 0%,transparent 65%);}
+/* grain */
+.h-grain{position:absolute;inset:0;opacity:.35;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+  background-size:200px;}
+/* 영상 자리 */
+.h-video{position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;opacity:0;/* 영상 준비 후: opacity:.45 */}
+.h-vign{position:absolute;inset:0;
+  background:linear-gradient(to bottom,rgba(0,0,0,.5) 0%,transparent 30%,transparent 55%,rgba(0,0,0,.95) 100%);}
+
+/* 뱃지 */
+.h-badge{
+  position:relative;z-index:2;
+  display:inline-flex;align-items:center;gap:7px;
+  padding:5px 14px 5px 10px;
+  border:1px solid var(--border);border-radius:100px;
+  background:rgba(201,168,76,.04);
+  font-size:.62rem;font-weight:500;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--silver);
+  margin-bottom:28px;opacity:0;}
+.h-dot{width:5px;height:5px;border-radius:50%;
+  background:var(--gold);animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+
+/* 헤드라인 */
+.h-title{
+  position:relative;z-index:2;
+  font-size:clamp(3.2rem,7.5vw,7rem);
+  font-weight:800;letter-spacing:-.04em;line-height:.92;
+  color:var(--white);margin-bottom:24px;opacity:0;}
+.h-title .g{
+  background:linear-gradient(110deg,var(--gold-d) 0%,var(--gold-l) 55%,var(--gold) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+.h-desc{
+  position:relative;z-index:2;
+  font-size:1rem;font-weight:300;color:var(--silver);
+  line-height:1.7;max-width:440px;
+  margin-bottom:44px;opacity:0;}
+
+/* ── 핵심: Seedance 스타일 중앙 INPUT BOX ── */
+.h-input-box{
+  position:relative;z-index:2;
+  width:min(720px,92vw);
+  background:rgba(12,12,22,.9);
+  border:1px solid var(--b2);
+  border-radius:16px;
+  backdrop-filter:blur(20px);
+  overflow:hidden;
+  opacity:0;
+  box-shadow:0 0 60px rgba(0,0,0,.6),0 0 0 1px rgba(201,168,76,.04);}
+
+.hib-text{
+  padding:22px 24px 18px;
+  font-size:.9rem;font-weight:300;color:var(--off);
+  line-height:1.65;text-align:left;
+  border-bottom:1px solid var(--border);
+  min-height:90px;}
+.hib-text .cursor{
+  display:inline-block;width:2px;height:.9em;
+  background:var(--gold);margin-left:2px;
+  animation:blink .8s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+
+.hib-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 20px;}
+.hib-chips{display:flex;gap:8px;flex-wrap:wrap;}
+.chip{
+  padding:5px 12px;background:var(--bg3);
+  border:1px solid var(--border);border-radius:100px;
+  font-size:.6rem;font-weight:500;letter-spacing:.07em;
+  color:var(--muted);transition:all .25s;cursor:default;}
+.chip.on{border-color:var(--gold-d);color:var(--gold);background:var(--gold-g);}
+.hib-gen{
+  padding:9px 22px;background:var(--gold);
+  border:none;border-radius:8px;
+  font-family:var(--f);font-size:.72rem;font-weight:700;
+  letter-spacing:.06em;color:#000;cursor:pointer;
+  transition:background .25s,transform .2s;white-space:nowrap;}
+.hib-gen:hover{background:var(--gold-l);transform:scale(1.02);}
+
+/* scroll cue */
+.h-scroll{
+  position:absolute;bottom:36px;left:50%;transform:translateX(-50%);
+  z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;
+  opacity:0;}
+.hs-txt{font-size:.55rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);}
+.hs-line{width:1px;height:36px;
+  background:linear-gradient(to bottom,var(--gold-d),transparent);
+  animation:scl 1.8s ease-in-out infinite;}
+@keyframes scl{
+  0%{transform:scaleY(0);transform-origin:top;}
+  49%{transform:scaleY(1);transform-origin:top;}
+  50%{transform-origin:bottom;}
+  100%{transform:scaleY(0);transform-origin:bottom;}}
+
+/* ══════════ MARQUEE ══════════ */
+.marquee{overflow:hidden;padding:12px 0;
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  background:var(--bg2);}
+.mq-track{display:flex;width:max-content;
+  animation:mq 22s linear infinite;}
+@keyframes mq{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+.mq-item{
+  display:flex;align-items:center;padding:0 26px;
+  font-size:.6rem;font-weight:500;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--muted);white-space:nowrap;}
+.mq-item::after{content:'';display:block;width:3px;height:3px;
+  border-radius:50%;background:var(--b2);margin-left:26px;}
+
+/* ══════════ SECTION BASE ══════════ */
+section.sec{padding:120px 64px;border-top:1px solid var(--border);}
+.inner{max-width:1160px;margin:0 auto;}
+
+.sec-label{
+  font-size:.6rem;font-weight:600;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--gold);
+  margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+.sec-label::before{content:'';width:24px;height:1px;background:var(--gold-d);}
+
+.sec-title{
+  font-size:clamp(2rem,4vw,3.4rem);font-weight:800;
+  letter-spacing:-.03em;line-height:1.0;color:var(--white);
+  margin-bottom:14px;}
+.sec-desc{
+  font-size:.92rem;font-weight:300;color:var(--silver);
+  line-height:1.72;max-width:520px;}
+.sec-head{margin-bottom:72px;}
+
+/* ══════════ FEATURES ══════════ */
+#features{background:var(--bg);}
+
+.feat-layout{display:flex;flex-direction:column;gap:2px;}
+
+/* 첫 번째 카드: 전폭 */
+.fc-wide{
+  display:grid;grid-template-columns:1fr 1fr;
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--r) var(--r) 0 0;overflow:hidden;}
+.fc-wide .fc-vis{
+  height:360px;background:var(--bg3);
+  border-right:1px solid var(--border);
+  position:relative;overflow:hidden;}
+.fc-wide .fc-txt{padding:56px 52px;display:flex;flex-direction:column;justify-content:center;}
+
+/* 두 번째 행: 2열 */
+.fc-row{display:grid;grid-template-columns:1fr 1fr;gap:2px;}
+.fc-half{
+  background:var(--bg2);border:1px solid var(--border);overflow:hidden;
+  display:flex;flex-direction:column;}
+.fc-half:first-child{border-radius:0 0 0 var(--r);}
+.fc-half:last-child{border-radius:0 0 var(--r) 0;}
+.fc-half .fc-vis{height:240px;background:var(--bg3);
+  border-bottom:1px solid var(--border);position:relative;overflow:hidden;}
+.fc-half .fc-txt{padding:32px 36px;}
+
+/* 공통 카드 텍스트 */
+.fc-num{font-size:.58rem;font-weight:600;letter-spacing:.16em;
+  color:var(--gold-d);text-transform:uppercase;margin-bottom:12px;}
+.fc-title{font-size:1.4rem;font-weight:700;color:var(--white);
+  letter-spacing:-.02em;margin-bottom:10px;}
+.fc-body{font-size:.83rem;font-weight:300;color:var(--silver);line-height:1.72;}
+
+/* ── 비주얼 목업 1: 스토리보드 ── */
+.vis-sb{
+  position:absolute;inset:24px;
+  display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;
+  gap:6px;}
+.vsb{background:rgba(255,255,255,.025);border:1px solid rgba(201,168,76,.1);
+  border-radius:4px;position:relative;overflow:hidden;}
+.vsb::after{content:'';position:absolute;
+  bottom:0;left:0;right:0;height:20%;
+  background:rgba(201,168,76,.04);}
+/* 각 프레임 구도 힌트 */
+.vsb:nth-child(1)::before{content:'';position:absolute;
+  bottom:25%;left:50%;transform:translateX(-50%);
+  width:18%;height:44%;background:rgba(201,168,76,.07);
+  border:1px solid rgba(201,168,76,.15);border-radius:2px;}
+.vsb:nth-child(3)::before{content:'';position:absolute;
+  top:10%;left:10%;right:10%;bottom:20%;
+  border:1px dashed rgba(201,168,76,.1);border-radius:2px;}
+.vsb:nth-child(5)::before{content:'';position:absolute;
+  top:0;left:0;bottom:0;width:40%;
+  border-right:1px solid rgba(201,168,76,.1);}
+.vsb:nth-child(7)::before{content:'';position:absolute;
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  width:8px;height:8px;border-radius:50%;
+  border:1px solid rgba(201,168,76,.25);}
+
+/* ── 비주얼 목업 2: 프리비즈 ── */
+.vis-pv{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,#070710,#0C0C1A);}
+.pv-frame{
+  width:180px;height:108px;
+  border:1px solid rgba(201,168,76,.2);
+  border-radius:4px;position:relative;
+  background:rgba(201,168,76,.02);}
+.pv-frame::before{content:'';position:absolute;
+  inset:8px;border:1px dashed rgba(201,168,76,.1);border-radius:2px;}
+.pv-frame::after{content:'';position:absolute;
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  width:10px;height:10px;border-radius:50%;
+  border:1px solid rgba(201,168,76,.35);}
+.pv-hline{position:absolute;top:50%;left:0;right:0;
+  height:1px;background:rgba(201,168,76,.07);}
+.pv-vline{position:absolute;left:50%;top:0;bottom:0;
+  width:1px;background:rgba(201,168,76,.07);}
+.pv-badge{position:absolute;bottom:-28px;left:50%;transform:translateX(-50%);
+  white-space:nowrap;font-size:.55rem;letter-spacing:.1em;
+  color:var(--gold-d);border:1px solid var(--border);
+  border-radius:100px;padding:4px 12px;background:var(--bg2);}
+
+/* ── 비주얼 목업 3: Shot Data ── */
+.vis-sd{
+  position:absolute;inset:20px 24px;
+  display:flex;flex-direction:column;justify-content:center;gap:12px;}
+.sd-row{display:flex;align-items:center;gap:12px;}
+.sd-k{font-size:.58rem;font-weight:500;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--muted);width:60px;flex-shrink:0;}
+.sd-track{flex:1;height:2px;background:var(--border);border-radius:2px;position:relative;}
+.sd-fill{position:absolute;top:0;left:0;height:100%;
+  background:linear-gradient(90deg,var(--gold-d),var(--gold-l));border-radius:2px;
+  transition:width 1.2s var(--ease);}
+.sd-val{font-size:.62rem;font-weight:600;color:var(--white);
+  width:36px;text-align:right;flex-shrink:0;}
+
+/* ══════════ HOW IT WORKS ══════════ */
+#howit{background:var(--bg2);}
+
+.steps-wrap{display:grid;grid-template-columns:repeat(4,1fr);
+  border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.step{
+  padding:48px 36px;border-right:1px solid var(--border);
+  position:relative;transition:background .3s;}
+.step:last-child{border-right:none;}
+.step:hover{background:var(--bg3);}
+.step-n{
+  font-size:2.8rem;font-weight:800;letter-spacing:-.06em;
+  color:var(--bg3);line-height:1;margin-bottom:28px;
+  transition:color .3s;}
+.step:hover .step-n{color:var(--border);}
+.step-ico{font-size:1.3rem;margin-bottom:20px;display:block;}
+.step-title{font-size:.95rem;font-weight:700;color:var(--white);
+  margin-bottom:10px;letter-spacing:-.01em;}
+.step-desc{font-size:.78rem;font-weight:300;color:var(--silver);line-height:1.7;}
+.step-line{position:absolute;top:48px;right:-1px;
+  width:1px;height:32px;background:var(--gold-d);opacity:0;
+  transition:opacity .3s;}
+.step:hover .step-line{opacity:.4;}
+
+/* ══════════ DEMO ══════════ */
+#demo{background:var(--bg);}
+
+.demo-wrap{
+  display:grid;grid-template-columns:1fr auto 1fr;
+  align-items:stretch;gap:0;
+  border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+
+.demo-in{
+  background:var(--bg2);padding:40px;}
+.demo-out{
+  background:var(--bg2);padding:40px;
+  border-left:1px solid var(--border);}
+
+.demo-label{
+  font-size:.58rem;font-weight:600;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--gold-d);
+  margin-bottom:20px;
+  display:flex;align-items:center;gap:10px;}
+.demo-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+.demo-script{
+  font-size:.9rem;font-weight:300;font-style:italic;
+  color:var(--silver);line-height:1.85;
+  padding-left:14px;border-left:2px solid var(--gold-d);}
+.demo-script em{color:var(--gold);font-style:normal;font-weight:500;}
+
+.demo-arrow{
+  display:flex;align-items:center;justify-content:center;
+  padding:0 24px;
+  border-left:1px solid var(--border);border-right:1px solid var(--border);
+  background:var(--bg3);}
+.da-ico{font-size:.75rem;color:var(--gold-d);letter-spacing:.04em;}
+
+/* 출력 스토리보드 그리드 */
+.sb-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px;}
+.sb-card{background:var(--bg3);border:1px solid var(--b2);border-radius:6px;overflow:hidden;}
+.sb-vis{aspect-ratio:16/9;position:relative;overflow:hidden;}
+.sb-vis.f1{background:linear-gradient(155deg,#090916,#0E0E1C);}
+.sb-vis.f1::after{content:'';position:absolute;
+  bottom:18%;left:50%;transform:translateX(-50%);
+  width:14%;height:40%;background:rgba(201,168,76,.08);
+  border:1px solid rgba(201,168,76,.18);border-radius:2px;}
+.sb-vis.f2{background:linear-gradient(135deg,#08080E,#0D0D1A);}
+.sb-vis.f2::after{content:'';position:absolute;
+  top:10%;left:6%;width:30%;height:70%;
+  border:1px solid rgba(201,168,76,.12);border-radius:2px;}
+.sb-vis.f3{background:radial-gradient(circle at 50% 50%,rgba(201,168,76,.06) 0%,#080814 55%);}
+.sb-vis.f4{background:linear-gradient(90deg,#0A0A18,#0E0E1C);}
+.sb-vis.f4::after{content:'';position:absolute;
+  top:0;left:26%;bottom:0;border-left:1px solid rgba(201,168,76,.08);}
+.sb-info{padding:7px 10px;display:flex;justify-content:space-between;align-items:center;}
+.sb-cut{font-size:.55rem;font-weight:600;letter-spacing:.08em;color:var(--gold-d);}
+.sb-lens{font-size:.55rem;color:var(--muted);}
+
+.meta-chips{display:flex;gap:6px;flex-wrap:wrap;}
+.mc{
+  padding:5px 12px;background:var(--bg3);
+  border:1px solid var(--b2);border-radius:4px;
+  font-size:.6rem;font-weight:500;color:var(--silver);}
+.mc span{color:var(--gold);font-weight:600;margin-left:4px;}
+
+/* ══════════ FOR WHO ══════════ */
+#who{background:var(--bg2);}
+
+.who-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:2px;
+  border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.who-card{
+  background:var(--bg3);padding:40px 32px;
+  transition:background .25s;}
+.who-card:hover{background:var(--bg4);}
+.wc-icon{font-size:1.5rem;margin-bottom:20px;display:block;}
+.wc-title{font-size:.95rem;font-weight:700;color:var(--white);
+  margin-bottom:10px;letter-spacing:-.01em;}
+.wc-desc{font-size:.78rem;font-weight:300;color:var(--silver);line-height:1.7;}
+
+/* ══════════ ABOUT ══════════ */
+#about{background:var(--bg);}
+
+.about-wrap{
+  display:grid;grid-template-columns:1fr 1fr;gap:2px;
+  border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.ab-l{background:var(--bg2);padding:64px 60px;}
+.ab-r{background:var(--bg2);padding:64px 60px;border-left:1px solid var(--border);}
+
+.ab-body{font-size:.88rem;font-weight:300;color:var(--silver);
+  line-height:1.85;margin-bottom:40px;}
+.ab-body strong{color:var(--off);font-weight:500;}
+
+.ab-quote{
+  padding:20px 24px;background:var(--bg3);
+  border:1px solid var(--border);border-radius:10px;
+  border-left:2px solid var(--gold-d);}
+.ab-qt{font-size:.88rem;font-weight:300;font-style:italic;
+  color:var(--silver);line-height:1.75;margin-bottom:10px;}
+.ab-qa{font-size:.65rem;font-weight:500;letter-spacing:.08em;color:var(--gold-d);}
+
+.ab-stats{
+  display:grid;grid-template-columns:1fr 1fr;gap:2px;
+  border:1px solid var(--border);border-radius:10px;
+  overflow:hidden;margin-bottom:24px;}
+.ab-s{background:var(--bg3);padding:24px 28px;}
+.ab-sn{font-size:2.4rem;font-weight:800;color:var(--white);
+  letter-spacing:-.05em;line-height:1;}
+.ab-sn sub{font-size:1rem;color:var(--silver);font-weight:400;vertical-align:baseline;}
+.ab-sl{font-size:.68rem;font-weight:400;color:var(--muted);margin-top:5px;letter-spacing:.02em;}
+
+.ab-tags{display:flex;flex-direction:column;gap:8px;}
+.ab-tag{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 18px;background:var(--bg3);
+  border:1px solid var(--border);border-radius:8px;}
+.at-ico{font-size:.85rem;width:22px;text-align:center;flex-shrink:0;}
+.at-txt{font-size:.78rem;font-weight:300;color:var(--silver);line-height:1.45;}
+.at-txt b{color:var(--off);font-weight:500;display:block;font-size:.8rem;margin-bottom:2px;}
+
+/* ══════════ CTA ══════════ */
+#cta{background:var(--bg2);text-align:center;position:relative;overflow:hidden;}
+#cta::before{content:'';position:absolute;
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  width:1000px;height:500px;
+  background:radial-gradient(ellipse,rgba(201,168,76,.035) 0%,transparent 65%);}
+.cta-inner{position:relative;z-index:1;}
+
+.cta-h{
+  font-size:clamp(2.8rem,6vw,5.5rem);font-weight:800;
+  letter-spacing:-.04em;line-height:.94;color:var(--white);
+  margin-bottom:20px;}
+.cta-h .g{
+  background:linear-gradient(110deg,var(--gold-d),var(--gold-l),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.cta-sub{
+  font-size:.92rem;font-weight:300;color:var(--silver);
+  line-height:1.8;max-width:460px;margin:0 auto 52px;}
+
+/* 베타 폼 */
+.b-form{
+  max-width:500px;margin:0 auto;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--r);padding:40px;}
+.bf-head{font-size:1.05rem;font-weight:700;color:var(--white);margin-bottom:4px;}
+.bf-sub{font-size:.75rem;font-weight:300;color:var(--muted);margin-bottom:28px;}
+.bf-form{display:flex;flex-direction:column;gap:12px;}
+.bf-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.bf-g{display:flex;flex-direction:column;gap:5px;}
+.bf-g label{font-size:.58rem;font-weight:600;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--muted);}
+.bf-g input,.bf-g select,.bf-g textarea{
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:6px;padding:11px 14px;
+  color:var(--off);font-family:var(--f);
+  font-size:.83rem;font-weight:300;
+  outline:none;transition:border-color .25s;}
+.bf-g input:focus,.bf-g select:focus,.bf-g textarea:focus{border-color:var(--gold-d);}
+.bf-g input::placeholder,.bf-g textarea::placeholder{color:var(--muted);}
+.bf-g select option{background:var(--bg3);}
+.bf-g textarea{resize:vertical;min-height:76px;}
+.bf-submit{
+  margin-top:4px;padding:12px;
+  background:var(--gold);color:#000;border:none;
+  border-radius:6px;font-family:var(--f);
+  font-size:.8rem;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;
+  cursor:pointer;transition:all .25s;}
+.bf-submit:hover{background:var(--gold-l);box-shadow:0 6px 24px rgba(201,168,76,.2);}
+.bf-note{font-size:.65rem;color:var(--muted);text-align:center;margin-top:8px;}
+
+.cta-info{
+  display:flex;justify-content:center;gap:0;
+  margin-top:52px;padding-top:40px;
+  border-top:1px solid var(--border);}
+.ci{padding:0 40px;text-align:center;}
+.ci+.ci{border-left:1px solid var(--border);}
+.ci-l{font-size:.58rem;font-weight:600;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.ci-v{font-size:.82rem;font-weight:300;color:var(--silver);}
+
+/* ══════════ FOOTER ══════════ */
+footer{
+  padding:28px 64px;border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:14px;background:var(--bg);}
+.ft-left{display:flex;align-items:center;gap:10px;}
+.ft-name{font-size:.65rem;font-weight:700;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--muted);}
+.ft-addr{font-size:.62rem;color:var(--dim);}
+.ft-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;}
+.ft-links{display:flex;gap:18px;}
+.ft-links a{font-size:.6rem;letter-spacing:.06em;color:var(--dim);
+  text-decoration:none;transition:color .25s;}
+.ft-links a:hover{color:var(--gold);}
+.ft-copy{font-size:.6rem;color:var(--dim);}
+
+/* ══════════ TRY IT NOW ══════════ */
+#try{background:var(--bg3);}
+
+.try-wrap{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:2px;border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;
+  min-height:520px;}
+
+/* 입력 패널 */
+.try-in{background:var(--bg2);padding:40px;display:flex;flex-direction:column;}
+.try-in-label{
+  font-size:.58rem;font-weight:600;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--gold-d);
+  margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.try-in-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+.try-textarea{
+  flex:1;background:var(--bg);border:1px solid var(--border);
+  border-radius:8px;padding:18px 20px;
+  color:var(--off);font-family:var(--f);
+  font-size:.88rem;font-weight:300;line-height:1.75;
+  resize:none;outline:none;min-height:220px;
+  transition:border-color .25s;}
+.try-textarea:focus{border-color:var(--gold-d);}
+.try-textarea::placeholder{color:var(--muted);}
+
+.try-meta{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-top:14px;}
+.try-hint{font-size:.65rem;font-weight:300;color:var(--muted);}
+.try-btn{
+  padding:11px 28px;background:var(--gold);
+  border:none;border-radius:8px;
+  font-family:var(--f);font-size:.75rem;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;
+  color:#000;cursor:pointer;
+  transition:all .25s;white-space:nowrap;}
+.try-btn:hover{background:var(--gold-l);transform:translateY(-1px);}
+.try-btn:disabled{background:var(--b2);color:var(--muted);
+  cursor:not-allowed;transform:none;}
+.try-btn.loading::after{
+  content:'';display:inline-block;
+  width:10px;height:10px;margin-left:8px;
+  border:2px solid #000;border-top-color:transparent;
+  border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* 출력 패널 */
+.try-out{
+  background:var(--bg2);padding:40px;
+  border-left:1px solid var(--border);
+  display:flex;flex-direction:column;}
+.try-out-label{
+  font-size:.58rem;font-weight:600;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--gold-d);
+  margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.try-out-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* 빈 상태 */
+.try-empty{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  border:1px dashed var(--border);border-radius:8px;gap:12px;}
+.try-empty-ico{font-size:2rem;opacity:.3;}
+.try-empty-txt{font-size:.75rem;font-weight:300;color:var(--muted);text-align:center;}
+
+/* 스토리보드 결과 */
+.sb-result{display:none;flex-direction:column;gap:12px;flex:1;}
+.sb-result.show{display:flex;}
+
+.sb-result-info{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:4px;}
+.sri-cuts{font-size:.68rem;font-weight:500;color:var(--silver);}
+.sri-cuts span{color:var(--gold);font-weight:700;}
+.sri-reset{
+  font-size:.62rem;color:var(--muted);background:none;
+  border:1px solid var(--border);border-radius:4px;
+  padding:4px 10px;cursor:pointer;font-family:var(--f);
+  transition:all .25s;}
+.sri-reset:hover{color:var(--silver);border-color:var(--b2);}
+
+.sb-panels{
+  display:grid;gap:6px;flex:1;
+  align-content:start;}
+/* 컷 수에 따라 열 수 자동 조정 */
+.sb-panels.cols-2{grid-template-columns:1fr 1fr;}
+.sb-panels.cols-3{grid-template-columns:1fr 1fr 1fr;}
+.sb-panels.cols-4{grid-template-columns:1fr 1fr;}
+
+.sb-panel{
+  background:var(--bg3);border:1px solid var(--b2);
+  border-radius:6px;overflow:hidden;
+  animation:panelIn .4s var(--ease) both;}
+@keyframes panelIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+.sp-vis{
+  aspect-ratio:16/9;position:relative;overflow:hidden;
+  background:linear-gradient(155deg,#070712,#0C0C1A);}
+
+/* Shot type별 비주얼 */
+/* CU - 클로즈업: 중앙에 얼굴/눈 암시 */
+.sp-vis.cu::before{content:'';position:absolute;
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  width:38%;height:72%;
+  background:rgba(201,168,76,.05);
+  border:1px solid rgba(201,168,76,.18);border-radius:3px;}
+.sp-vis.cu::after{content:'';position:absolute;
+  top:30%;left:50%;transform:translateX(-50%);
+  width:12%;height:14%;border-radius:50%;
+  background:rgba(201,168,76,.08);
+  border:1px solid rgba(201,168,76,.2);}
+
+/* MS - 미디엄: 인물 상반신 */
+.sp-vis.ms::before{content:'';position:absolute;
+  bottom:0;left:50%;transform:translateX(-50%);
+  width:24%;height:80%;
+  background:rgba(201,168,76,.05);
+  border:1px solid rgba(201,168,76,.15);
+  border-bottom:none;border-radius:3px 3px 0 0;}
+.sp-vis.ms::after{content:'';position:absolute;
+  top:15%;left:50%;transform:translateX(-50%);
+  width:10%;height:14%;border-radius:50%;
+  background:rgba(201,168,76,.06);
+  border:1px solid rgba(201,168,76,.18);}
+
+/* WS - 와이드: 수평선 + 원근감 */
+.sp-vis.ws::before{content:'';position:absolute;
+  top:50%;left:0;right:0;height:1px;
+  background:rgba(201,168,76,.1);}
+.sp-vis.ws::after{content:'';position:absolute;
+  top:52%;left:44%;width:12%;height:46%;
+  background:rgba(201,168,76,.04);
+  border:1px solid rgba(201,168,76,.12);
+  border-bottom:none;}
+
+/* OTS - 어깨너머: 두 인물 */
+.sp-vis.ots::before{content:'';position:absolute;
+  bottom:0;left:8%;
+  width:28%;height:88%;
+  background:rgba(201,168,76,.06);
+  border:1px solid rgba(201,168,76,.14);
+  border-bottom:none;border-radius:2px 2px 0 0;}
+.sp-vis.ots::after{content:'';position:absolute;
+  bottom:0;right:16%;
+  width:20%;height:70%;
+  background:rgba(201,168,76,.04);
+  border:1px solid rgba(201,168,76,.12);
+  border-bottom:none;border-radius:2px 2px 0 0;}
+
+/* EST - 익스트림 와이드 */
+.sp-vis.est::before{content:'';position:absolute;
+  top:38%;left:0;right:0;height:1px;
+  background:rgba(201,168,76,.08);}
+.sp-vis.est::after{content:'';position:absolute;
+  top:42%;left:50%;transform:translateX(-50%);
+  width:4%;height:28%;
+  background:rgba(201,168,76,.05);
+  border:1px solid rgba(201,168,76,.15);}
+
+/* 프레임 코너 마커 */
+.sp-vis::before,.sp-vis::after{pointer-events:none;}
+.sp-corner{position:absolute;inset:6px;pointer-events:none;}
+.sp-corner::before,.sp-corner::after{content:'';position:absolute;
+  width:10px;height:10px;}
+.sp-corner::before{top:0;left:0;
+  border-top:1px solid rgba(201,168,76,.2);
+  border-left:1px solid rgba(201,168,76,.2);}
+.sp-corner::after{bottom:0;right:0;
+  border-bottom:1px solid rgba(201,168,76,.2);
+  border-right:1px solid rgba(201,168,76,.2);}
+
+.sp-meta{
+  padding:7px 12px;
+  display:flex;justify-content:space-between;align-items:center;}
+.sp-cut{font-size:.56rem;font-weight:700;letter-spacing:.1em;
+  color:var(--gold-d);text-transform:uppercase;}
+.sp-shot{font-size:.56rem;font-weight:500;color:var(--silver);}
+.sp-lens{font-size:.54rem;color:var(--muted);}
+
+/* ══════════ REVEAL ══════════ */
+.rv{opacity:0;transform:translateY(20px);
+  transition:opacity .7s var(--ease),transform .7s var(--ease);}
+.rv.in{opacity:1;transform:none;}
+.rv-u{opacity:0;transform:translateY(32px);
+  transition:opacity .8s var(--ease),transform .8s var(--ease);}
+.rv-u.in{opacity:1;transform:none;}
+
+/* ══════════ RESPONSIVE ══════════ */
+@media(max-width:1024px){
+  nav,nav.s{padding:18px 28px;}
+  .nav-links{display:none;}
+  section.sec{padding:80px 28px;}
+  .fc-wide{grid-template-columns:1fr;}
+  .fc-wide .fc-vis{height:260px;border-right:none;border-bottom:1px solid var(--border);}
+  .steps-wrap{grid-template-columns:1fr 1fr;}
+  .step:nth-child(2){border-right:none;}
+  .step:nth-child(3){border-top:1px solid var(--border);}
+  .demo-wrap{grid-template-columns:1fr;gap:0;}
+  .demo-out{border-left:none;border-top:1px solid var(--border);}
+  .try-wrap{grid-template-columns:1fr;}
+  .try-out{border-left:none;border-top:1px solid var(--border);}
+  .try-textarea{min-height:160px;}
+  .demo-arrow{display:none;}
+  .who-grid{grid-template-columns:1fr 1fr;}
+  .about-wrap{grid-template-columns:1fr;}
+  .ab-r{border-left:none;border-top:1px solid var(--border);}
+  footer{padding:22px 28px;flex-direction:column;align-items:flex-start;}
+  .ft-right{align-items:flex-start;}
+}
+@media(max-width:640px){
+  .h-title{font-size:clamp(2.6rem,10.5vw,4rem);}
+  .fc-row{grid-template-columns:1fr;}
+  .fc-half:first-child{border-radius:0;}
+  .who-grid{grid-template-columns:1fr;}
+  .bf-row{grid-template-columns:1fr;}
+  .cta-info{flex-direction:column;gap:18px;}
+  .ci+.ci{border-left:none;border-top:1px solid var(--border);padding-top:18px;}
+  .ab-stats{grid-template-columns:1fr;}
+  .steps-wrap{grid-template-columns:1fr;}
+  .step{border-right:none;border-bottom:1px solid var(--border);}
+  .step:last-child{border-bottom:none;}
+}
+</style>
+</head>
+<body>
+
+<div id="bar"></div>
+
+<!-- ══ NAV ══ -->
+<nav id="nav">
+  <a href="#" class="logo">
+    <svg class="logo-ico" viewBox="0 0 26 26" fill="none">
+      <rect x=".75" y=".75" width="24.5" height="24.5" rx="2" stroke="#C9A84C" stroke-width=".6"/>
+      <rect x="2.5" y="2.5" width="3" height="2.2" rx=".35" stroke="#7A6030" stroke-width=".5"/>
+      <rect x="20.5" y="2.5" width="3" height="2.2" rx=".35" stroke="#7A6030" stroke-width=".5"/>
+      <rect x="2.5" y="21.3" width="3" height="2.2" rx=".35" stroke="#7A6030" stroke-width=".5"/>
+      <rect x="20.5" y="21.3" width="3" height="2.2" rx=".35" stroke="#7A6030" stroke-width=".5"/>
+      <circle cx="13" cy="13" r="3.6" stroke="#C9A84C" stroke-width=".55"/>
+      <circle cx="13" cy="13" r=".75" fill="#C9A84C"/>
+      <line x1="13" y1="8.5" x2="13" y2="10.3" stroke="#C9A84C" stroke-width=".5"/>
+      <line x1="13" y1="15.7" x2="13" y2="17.5" stroke="#C9A84C" stroke-width=".5"/>
+      <line x1="8.5" y1="13" x2="10.3" y2="13" stroke="#C9A84C" stroke-width=".5"/>
+      <line x1="15.7" y1="13" x2="17.5" y2="13" stroke="#C9A84C" stroke-width=".5"/>
+    </svg>
+    <div>
+      <span class="logo-txt">Argento Frame</span>
+      <span class="logo-sub">AI Pre-Production</span>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#howit">How It Works</a></li>
+    <li><a href="#demo">Demo</a></li>
+    <li><a href="#try">Try It</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">
+    Join Beta
+  </button>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section id="hero">
+  <div class="h-bg"></div>
+  <div class="h-grain"></div>
+  <!-- ★ 영상 교체: <video class="h-video" autoplay muted loop playsinline src="hero.mp4"></video> -->
+  <div class="h-vign"></div>
+
+  <div class="h-badge" id="hBadge">
+    <span class="h-dot"></span>
+    AI Pre-Production · Beta 2027
+  </div>
+
+  <h1 class="h-title" id="hTitle">
+    당신의 비전을<br/><span class="g">프레임에 담다.</span>
+  </h1>
+
+  <p class="h-desc" id="hDesc">
+    시나리오만 있으면 됩니다.<br/>
+    스토리보드, 프리비즈, 촬영 설계까지 — AI가 완성합니다.
+  </p>
+
+  <!-- Seedance 스타일: 중앙 배치 INPUT BOX -->
+  <div class="h-input-box" id="hBox">
+    <div class="hib-text" id="hibText"><span class="cursor"></span></div>
+    <div class="hib-bar">
+      <div class="hib-chips">
+        <span class="chip on">T2D Engine</span>
+        <span class="chip on">Storyboard</span>
+        <span class="chip">Shot Data</span>
+        <span class="chip">Previz</span>
+      </div>
+      <button class="hib-gen">Generate →</button>
+    </div>
+  </div>
+
+  <div class="h-scroll" id="hScroll">
+    <span class="hs-txt">Scroll</span>
+    <div class="hs-line"></div>
+  </div>
+</section>
+
+<!-- ══ MARQUEE ══ -->
+<div class="marquee">
+  <div class="mq-track">
+    <span class="mq-item">Storyboard</span>
+    <span class="mq-item">Pre-Visualization</span>
+    <span class="mq-item">Shot Design</span>
+    <span class="mq-item">T2D Engine</span>
+    <span class="mq-item">AI Direction</span>
+    <span class="mq-item">Camera Planning</span>
+    <span class="mq-item">Lens Selection</span>
+    <span class="mq-item">Scene Analysis</span>
+    <span class="mq-item">Storyboard</span>
+    <span class="mq-item">Pre-Visualization</span>
+    <span class="mq-item">Shot Design</span>
+    <span class="mq-item">T2D Engine</span>
+    <span class="mq-item">AI Direction</span>
+    <span class="mq-item">Camera Planning</span>
+    <span class="mq-item">Lens Selection</span>
+    <span class="mq-item">Scene Analysis</span>
+  </div>
+</div>
+
+<!-- ══ CORE FEATURES ══ -->
+<section id="features" class="sec">
+  <div class="inner">
+    <div class="sec-head rv">
+      <p class="sec-label">Core Features</p>
+      <h2 class="sec-title">시나리오 한 줄로<br/>촬영 현장을 설계합니다.</h2>
+      <p class="sec-desc">대사, 지문, 감정 모두 인식해 컷별 구도와 촬영 데이터를 자동 생성합니다.</p>
+    </div>
+
+    <div class="feat-layout">
+      <!-- 카드 1: Storyboard (전폭) -->
+      <div class="fc-wide rv">
+        <div class="fc-vis">
+          <div class="vis-sb">
+            <div class="vsb"></div><div class="vsb"></div>
+            <div class="vsb"></div><div class="vsb"></div>
+            <div class="vsb"></div><div class="vsb"></div>
+            <div class="vsb"></div><div class="vsb"></div>
+          </div>
+        </div>
+        <div class="fc-txt">
+          <p class="fc-num">01 · Storyboard</p>
+          <h3 class="fc-title">시나리오가<br/>그림이 됩니다.</h3>
+          <p class="fc-body">컷별 구도, 샷 사이즈, 카메라 무브가 자동 설계됩니다. 대사 한 줄이 스토리보드 패널이 됩니다.</p>
+        </div>
+      </div>
+
+      <!-- 카드 2+3: 하단 2열 -->
+      <div class="fc-row">
+        <div class="fc-half rv" style="transition-delay:.1s">
+          <div class="fc-vis">
+            <div class="vis-pv">
+              <div class="pv-frame">
+                <div class="pv-hline"></div>
+                <div class="pv-vline"></div>
+              </div>
+              <div class="pv-badge">Pre-Visualization · 3D</div>
+            </div>
+          </div>
+          <div class="fc-txt">
+            <p class="fc-num">02 · Pre-Visualization</p>
+            <h3 class="fc-title">현장 전에<br/>먼저 보세요.</h3>
+            <p class="fc-body">말로 설명하기 어려운 장면을 3D 프리비즈로 미리 확인합니다. 모든 팀원이 같은 그림을 봅니다.</p>
+          </div>
+        </div>
+
+        <div class="fc-half rv" style="transition-delay:.2s">
+          <div class="fc-vis">
+            <div class="vis-sd">
+              <div class="sd-row">
+                <span class="sd-k">Lens</span>
+                <div class="sd-track"><div class="sd-fill" style="width:0%" data-w="72"></div></div>
+                <span class="sd-val">85mm</span>
+              </div>
+              <div class="sd-row">
+                <span class="sd-k">Angle</span>
+                <div class="sd-track"><div class="sd-fill" style="width:0%" data-w="45"></div></div>
+                <span class="sd-val">Eye</span>
+              </div>
+              <div class="sd-row">
+                <span class="sd-k">Move</span>
+                <div class="sd-track"><div class="sd-fill" style="width:0%" data-w="60"></div></div>
+                <span class="sd-val">Dolly</span>
+              </div>
+              <div class="sd-row">
+                <span class="sd-k">Light</span>
+                <div class="sd-track"><div class="sd-fill" style="width:0%" data-w="35"></div></div>
+                <span class="sd-val">Low-k</span>
+              </div>
+            </div>
+          </div>
+          <div class="fc-txt">
+            <p class="fc-num">03 · Shot Design</p>
+            <h3 class="fc-title">현장에서 바로<br/>쓸 수 있는 데이터.</h3>
+            <p class="fc-body">렌즈, 앵글, 조명, 카메라 동선까지. 촬영감독이 현장에서 즉시 실행할 수 있는 설계 데이터를 출력합니다.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ HOW IT WORKS ══ -->
+<section id="howit" class="sec">
+  <div class="inner">
+    <div class="sec-head rv">
+      <p class="sec-label">How It Works</p>
+      <h2 class="sec-title">4단계로 완성됩니다.</h2>
+      <p class="sec-desc">시나리오 입력부터 촬영 설계 출력까지, 2초 이내.</p>
+    </div>
+    <div class="steps-wrap rv">
+      <div class="step">
+        <p class="step-n">01</p>
+        <span class="step-ico">📝</span>
+        <h3 class="step-title">시나리오 입력</h3>
+        <p class="step-desc">텍스트를 붙여넣기만 하세요. 대사, 지문, 감정 모두 인식됩니다.</p>
+        <div class="step-line"></div>
+      </div>
+      <div class="step">
+        <p class="step-n">02</p>
+        <span class="step-ico">⚡</span>
+        <h3 class="step-title">T2D 엔진 분석</h3>
+        <p class="step-desc">자체 개발 엔진이 2초 이내 컷을 분할하고 장면의 감정·구도를 추출합니다.</p>
+        <div class="step-line"></div>
+      </div>
+      <div class="step">
+        <p class="step-n">03</p>
+        <span class="step-ico">🎬</span>
+        <h3 class="step-title">스토리보드 생성</h3>
+        <p class="step-desc">컷별 구도, 샷 사이즈, 카메라 무브가 자동으로 설계되어 완성됩니다.</p>
+        <div class="step-line"></div>
+      </div>
+      <div class="step">
+        <p class="step-n">04</p>
+        <span class="step-ico">🗺️</span>
+        <h3 class="step-title">촬영 설계 출력</h3>
+        <p class="step-desc">현장에서 바로 쓸 수 있는 렌즈·조명·카메라 설계 데이터로 출력됩니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ DEMO ══ -->
+<section id="demo" class="sec">
+  <div class="inner">
+    <div class="sec-head rv">
+      <p class="sec-label">See It in Action</p>
+      <h2 class="sec-title">시나리오 한 줄이<br/>이렇게 바뀝니다.</h2>
+    </div>
+    <div class="demo-wrap rv">
+      <div class="demo-in">
+        <p class="demo-label">INPUT</p>
+        <p class="demo-script">
+          민준은 빗속에서 멈춰 선다.<br/>
+          그의 눈빛엔 <em>체념</em>과 <em>결심</em>이 교차한다.<br/>
+          카메라는 그의 표정에서 천천히 물러난다.
+        </p>
+      </div>
+      <div class="demo-arrow">
+        <span class="da-ico">→</span>
+      </div>
+      <div class="demo-out">
+        <p class="demo-label">OUTPUT</p>
+        <div class="sb-grid">
+          <div class="sb-card">
+            <div class="sb-vis f1"></div>
+            <div class="sb-info"><span class="sb-cut">CUT 01 · CU</span><span class="sb-lens">85mm</span></div>
+          </div>
+          <div class="sb-card">
+            <div class="sb-vis f2"></div>
+            <div class="sb-info"><span class="sb-cut">CUT 02 · MS</span><span class="sb-lens">50mm</span></div>
+          </div>
+          <div class="sb-card">
+            <div class="sb-vis f3"></div>
+            <div class="sb-info"><span class="sb-cut">CUT 03 · MCU</span><span class="sb-lens">85mm</span></div>
+          </div>
+          <div class="sb-card">
+            <div class="sb-vis f4"></div>
+            <div class="sb-info"><span class="sb-cut">CUT 04 · WS</span><span class="sb-lens">35mm</span></div>
+          </div>
+        </div>
+        <div class="meta-chips">
+          <div class="mc">Camera<span>Slow Pull-back</span></div>
+          <div class="mc">Light<span>Low-key</span></div>
+          <div class="mc">Emotion<span>체념→결심</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TRY IT NOW ══ -->
+<section id="try" class="sec">
+  <div class="inner">
+    <div class="sec-head rv">
+      <p class="sec-label">Try It Now</p>
+      <h2 class="sec-title">지금 바로 해보세요.</h2>
+      <p class="sec-desc">시나리오 한 구절을 입력하면 컷 분할과 스토리보드 패널을 즉시 확인할 수 있습니다.</p>
+    </div>
+    <div class="try-wrap rv">
+
+      <!-- 입력 -->
+      <div class="try-in">
+        <p class="try-in-label">Scenario Input</p>
+        <textarea class="try-textarea" id="tryInput" placeholder="시나리오를 입력하세요.
+
+예시:
+민준은 빗속에서 멈춰 선다.
+그의 눈빛엔 체념과 결심이 교차한다.
+두 사람이 서로를 바라본다.
+카메라는 그의 표정에서 천천히 물러난다.
+도심의 빌딩숲이 그 뒤로 펼쳐진다."></textarea>
+        <div class="try-meta">
+          <span class="try-hint">문장 단위로 컷이 분할됩니다</span>
+          <button class="try-btn" id="tryBtn" onclick="runStoryboard()">Generate →</button>
+        </div>
+      </div>
+
+      <!-- 출력 -->
+      <div class="try-out">
+        <p class="try-out-label">Storyboard Output</p>
+
+        <!-- 빈 상태 -->
+        <div class="try-empty" id="tryEmpty">
+          <span class="try-empty-ico">🎬</span>
+          <p class="try-empty-txt">시나리오를 입력하고<br/>Generate를 누르세요.</p>
+        </div>
+
+        <!-- 결과 -->
+        <div class="sb-result" id="sbResult">
+          <div class="sb-result-info">
+            <p class="sri-cuts">Total <span id="cutCount">0</span> Cuts</p>
+            <button class="sri-reset" onclick="resetStoryboard()">↺ Reset</button>
+          </div>
+          <div class="sb-panels" id="sbPanels"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOR WHO ══ -->
+<section id="who" class="sec">
+  <div class="inner">
+    <div class="sec-head rv">
+      <p class="sec-label">Built For You</p>
+      <h2 class="sec-title">영상을 만들고 싶은<br/>모든 사람을 위해.</h2>
+    </div>
+    <div class="who-grid rv">
+      <div class="who-card">
+        <span class="wc-icon">🎬</span>
+        <h3 class="wc-title">독립영화 감독</h3>
+        <p class="wc-desc">혼자서도 전문적인 프리프로덕션이 가능합니다. 시나리오가 바로 촬영 계획이 됩니다.</p>
+      </div>
+      <div class="who-card">
+        <span class="wc-icon">📺</span>
+        <h3 class="wc-title">광고·뮤직비디오</h3>
+        <p class="wc-desc">클라이언트에게 장면을 프리비즈로 보여주세요. 수정이 줄고 현장 효율이 올라갑니다.</p>
+      </div>
+      <div class="who-card">
+        <span class="wc-icon">✨</span>
+        <h3 class="wc-title">영상 크리에이터</h3>
+        <p class="wc-desc">촬영 기법을 몰라도 됩니다. 시나리오만 있으면 첫 번째 콘티를 만들어드립니다.</p>
+      </div>
+      <div class="who-card">
+        <span class="wc-icon">🎓</span>
+        <h3 class="wc-title">영화과 학생</h3>
+        <p class="wc-desc">예산은 없어도 아이디어는 있잖아요. 아르젠토 프레임은 당신 편입니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ ABOUT ══ -->
+<section id="about" class="sec">
+  <div class="inner">
+    <div class="sec-head rv">
+      <p class="sec-label">About Us</p>
+      <h2 class="sec-title">영상 현장을 아는 사람들이<br/>만든 AI 스타트업.</h2>
+    </div>
+    <div class="about-wrap rv">
+      <div class="ab-l">
+        <p class="ab-body">
+          아르젠토 프레임은 VFX와 Virtual Production 현장 출신이 만들었습니다.<br/><br/>
+          현장에서 수없이 겪었던 비효율 — 설명이 안 되는 장면, 반복되는 수정, 재촬영의 악몽. AI로 해결할 수 있다고 믿었기 때문입니다.<br/><br/>
+          우리는 AI가 감독을 대체한다고 생각하지 않습니다. <strong>AI가 감독의 도구가 되어야 한다고 생각합니다.</strong>
+        </p>
+        <div class="ab-quote">
+          <p class="ab-qt">"시나리오를 쓸 수 있는 모든 사람이 자신만의 영상 세계를 가질 수 있는 날을 만들고 싶습니다."</p>
+          <cite class="ab-qa">— 성위연, 아르젠토 프레임 대표</cite>
+        </div>
+      </div>
+      <div class="ab-r">
+        <div class="ab-stats">
+          <div class="ab-s">
+            <div class="ab-sn"><span class="counter" data-target="100">0</span></div>
+            <div class="ab-sl">컷 분할 정확도 (%)</div>
+          </div>
+          <div class="ab-s">
+            <div class="ab-sn"><span class="counter" data-target="2">0</span><sub>초</sub></div>
+            <div class="ab-sl">평균 처리 시간</div>
+          </div>
+          <div class="ab-s">
+            <div class="ab-sn">2026</div>
+            <div class="ab-sl">설립 연도</div>
+          </div>
+          <div class="ab-s">
+            <div class="ab-sn">R&D</div>
+            <div class="ab-sl">정부 과제 통과</div>
+          </div>
+        </div>
+        <div class="ab-tags">
+          <div class="ab-tag">
+            <span class="at-ico">⚡</span>
+            <div class="at-txt">
+              <b>T2D Engine — 자체 개발</b>
+              Text-to-Design 엔진 프로토타입 실증 완료
+            </div>
+          </div>
+          <div class="ab-tag">
+            <span class="at-ico">🏛️</span>
+            <div class="at-txt">
+              <b>정부 R&D 서면평가 통과</b>
+              RS-2026-25588258 · 창업성장기술개발사업
+            </div>
+          </div>
+          <div class="ab-tag">
+            <span class="at-ico">📍</span>
+            <div class="at-txt">
+              <b>경기도 양평</b>
+              2026년 설립
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CTA ══ -->
+<section id="cta" class="sec">
+  <div class="inner">
+    <div class="cta-inner">
+      <h2 class="cta-h rv">Your Scenario<br/><span class="g">Starts Here.</span></h2>
+      <p class="cta-sub rv">베타 테스터를 모집 중입니다.<br/>전문가도, 학생도, 처음 시작하는 분도 환영합니다.</p>
+
+      <div class="b-form rv">
+        <h3 class="bf-head">베타 테스터 신청</h3>
+        <p class="bf-sub">2027년 하반기 오픈 — 사전 신청자에게 먼저 연락드립니다</p>
+        <form class="bf-form" onsubmit="handleBeta(event)">
+          <div class="bf-row">
+            <div class="bf-g"><label>이름</label><input type="text" placeholder="홍길동" required/></div>
+            <div class="bf-g"><label>이메일</label><input type="email" placeholder="your@email.com" required/></div>
+          </div>
+          <div class="bf-g">
+            <label>직업/역할</label>
+            <select>
+              <option value="">선택해주세요</option>
+              <option>독립영화 감독</option>
+              <option>광고·뮤직비디오 제작자</option>
+              <option>영상 크리에이터</option>
+              <option>영화과 학생</option>
+              <option>VFX/프로덕션 종사자</option>
+              <option>기타</option>
+            </select>
+          </div>
+          <div class="bf-g">
+            <label>만들고 싶은 영상 (선택)</label>
+            <textarea placeholder="어떤 이야기를 담고 싶으신가요?"></textarea>
+          </div>
+          <button type="submit" class="bf-submit" id="betaBtn">베타 테스터 신청하기</button>
+          <p class="bf-note">개인정보는 베타 서비스 안내 목적으로만 사용됩니다.</p>
+        </form>
+      </div>
+
+      <div class="cta-info rv">
+        <div class="ci"><p class="ci-l">Email</p><p class="ci-v">hello@argentoframe.kr</p></div>
+        <div class="ci"><p class="ci-l">Location</p><p class="ci-v">경기도 양평</p></div>
+        <div class="ci"><p class="ci-l">Beta Open</p><p class="ci-v">2027 H2</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="ft-left">
+    <svg width="18" height="18" viewBox="0 0 26 26" fill="none">
+      <rect x=".75" y=".75" width="24.5" height="24.5" rx="2" stroke="#2C2C24" stroke-width=".6"/>
+      <circle cx="13" cy="13" r=".75" fill="#2C2C24"/>
+    </svg>
+    <div>
+      <p class="ft-name">Argento Frame</p>
+      <p class="ft-addr">경기도 양평 · hello@argentoframe.kr</p>
+    </div>
+  </div>
+  <div class="ft-right">
+    <div class="ft-links">
+      <a href="#">YouTube</a><a href="#">Instagram</a>
+    </div>
+    <p class="ft-copy">ⓒ 2026 Argento Frame. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- ══ SCRIPTS ══ -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* ── progress bar ── */
+window.addEventListener('scroll',()=>{
+  const s=document.documentElement;
+  document.getElementById('bar').style.width=(s.scrollTop/(s.scrollHeight-s.clientHeight)*100)+'%';
+});
+
+/* ── nav ── */
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>nav.classList.toggle('s',scrollY>60));
+
+/* ── HERO 타이핑 효과 ── */
+const lines=[
+  '민준은 빗속에서 멈춰 선다.',
+  '그의 눈빛엔 체념과 결심이 교차한다.',
+  '카메라는 그의 표정에서 천천히 물러난다.'
+];
+let li=0,ci=0,typing=true;
+const textEl=document.getElementById('hibText');
+
+function typeLoop(){
+  const full=lines[li];
+  if(typing){
+    ci++;
+    textEl.innerHTML=full.slice(0,ci)+'<span class="cursor"></span>';
+    if(ci>=full.length){
+      typing=false;
+      setTimeout(typeLoop,1800);return;
+    }
+    setTimeout(typeLoop,42+Math.random()*30);
+  } else {
+    ci=Math.max(0,ci-2);
+    textEl.innerHTML=full.slice(0,ci)+'<span class="cursor"></span>';
+    if(ci<=0){
+      typing=true;li=(li+1)%lines.length;
+      setTimeout(typeLoop,400);return;
+    }
+    setTimeout(typeLoop,18);
+  }
+}
+
+/* ── Hero 등장 애니메이션 ── */
+const htl=gsap.timeline({defaults:{ease:'expo.out'},
+  onStart:()=>setTimeout(typeLoop,1400)});
+htl
+  .to('#hBadge',{opacity:1,y:0,duration:.7,delay:.3})
+  .to('#hTitle',{opacity:1,y:0,duration:1,ease:'expo.out'},'-=.2')
+  .to('#hDesc',{opacity:1,y:0,duration:.8},'-=.5')
+  .to('#hBox',{opacity:1,y:0,duration:.8},'-=.4')
+  .to('#hScroll',{opacity:1,duration:.6},'-=.1');
+
+/* Hero → 패럴랙스 */
+gsap.to('#hero .h-bg',{yPercent:15,ease:'none',
+  scrollTrigger:{trigger:'#hero',start:'top top',end:'bottom top',scrub:true}});
+gsap.to('#hTitle, #hDesc',{opacity:0,y:-24,ease:'none',
+  scrollTrigger:{trigger:'#hero',start:'40% top',end:'70% top',scrub:true}});
+
+/* ── Scroll reveal ── */
+const io=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}
+  });
+},{threshold:.1,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.rv,.rv-u').forEach(el=>io.observe(el));
+
+/* ── Shot Data 바 애니메이션 ── */
+const sdObs=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.querySelectorAll('.sd-fill').forEach(bar=>{
+        bar.style.width=bar.dataset.w+'%';
+      });
+      sdObs.unobserve(e.target);
+    }
+  });
+},{threshold:.3});
+document.querySelectorAll('.vis-sd').forEach(el=>sdObs.observe(el));
+
+/* ── 숫자 카운터 ── */
+document.querySelectorAll('.counter').forEach(el=>{
+  const target=+el.dataset.target;
+  const obj={v:0};
+  new IntersectionObserver(([e])=>{
+    if(!e.isIntersecting)return;
+    gsap.to(obj,{v:target,duration:2,ease:'power2.out',
+      onUpdate:()=>{el.textContent=Math.round(obj.v);}});
+  },{threshold:.5}).observe(el);
+});
+
+/* ── 베타 폼 ── */
+function handleBeta(e){
+  e.preventDefault();
+  const btn=document.getElementById('betaBtn');
+  btn.textContent='신청 완료 ✦  베타 오픈 시 가장 먼저 연락드립니다';
+  btn.style.cssText='background:#1A4A2A;color:#6EE89A;pointer-events:none;';
+  setTimeout(()=>{
+    btn.textContent='베타 테스터 신청하기';
+    btn.style.cssText='';
+    e.target.reset();
+  },5000);
+}
+
+window.addEventListener('load',()=>ScrollTrigger.refresh());
+
+/* ══════════════════════════════
+   STORYBOARD DEMO ENGINE
+   ══════════════════════════════ */
+
+/* 키워드 기반 샷 타입 추론 */
+const RULES = [
+  // CU - 감정/표정/눈
+  { pattern: /눈빛|표정|눈물|입술|시선|얼굴|눈을|바라본|응시|클로즈|체념|결심|두려|슬프|기뻐|분노|미소|웃으|울며/, shot: 'CU', label: 'Close-Up', lens: '85mm' },
+  // OTS - 대화/두 사람
+  { pattern: /대화|말했|물었|답했|속삭|외쳤|소리쳤|마주|서로|두 사람|둘이|그녀와|그와|향해/, shot: 'OTS', label: 'Over-the-Shoulder', lens: '50mm' },
+  // EST - 극원경/장소 묘사
+  { pattern: /도심|도시|빌딩|하늘|지평선|바다|산|들판|광장|거리|풍경|전경|밤하늘|새벽|노을/, shot: 'EST', label: 'Establishing Shot', lens: '24mm' },
+  // WS - 이동/행동
+  { pattern: /달리|걷|뛰어|돌아|이동|나아|멀어|사라|떠나|향해 걸|계단|복도|뛰쳐/, shot: 'WS', label: 'Wide Shot', lens: '35mm' },
+  // MS - 기본 (default)
+];
+
+const MOVES = [
+  { pattern: /물러|멀어|뒤로|후퇴|빠져/, move: 'Dolly Out' },
+  { pattern: /다가|앞으로|가까|클로즈/, move: 'Dolly In' },
+  { pattern: /따라|쫓아|같이 이동|함께 걷/, move: 'Tracking' },
+  { pattern: /패닝|주변|둘러|돌아보/, move: 'Pan' },
+  { pattern: /올라|하늘|위에서|내려다/, move: 'Crane Up' },
+  { pattern: /내려|아래로|발밑/, move: 'Crane Down' },
+];
+
+function inferShot(sentence) {
+  for (const r of RULES) {
+    if (r.pattern.test(sentence)) {
+      return { shot: r.shot, label: r.label, lens: r.lens };
+    }
+  }
+  return { shot: 'MS', label: 'Medium Shot', lens: '50mm' };
+}
+
+function inferMove(sentence) {
+  for (const m of MOVES) {
+    if (m.pattern.test(sentence)) return m.move;
+  }
+  return 'Static';
+}
+
+function parseSentences(text) {
+  // 줄바꿈 또는 마침표/느낌표/물음표로 분할, 빈 문장 제거
+  return text
+    .split(/\n|(?<=[.。！？!?])\s*/)
+    .map(s => s.trim())
+    .filter(s => s.length > 3);
+}
+
+function buildPanel(cut, sentence, delay) {
+  const { shot, label, lens } = inferShot(sentence);
+  const move = inferMove(sentence);
+  const num = String(cut).padStart(2, '0');
+
+  return `
+    <div class="sb-panel" style="animation-delay:${delay}ms">
+      <div class="sp-vis ${shot.toLowerCase()}">
+        <div class="sp-corner"></div>
+      </div>
+      <div class="sp-meta">
+        <span class="sp-cut">CUT ${num}</span>
+        <span class="sp-shot">${label}</span>
+        <span class="sp-lens">${lens} · ${move}</span>
+      </div>
+    </div>`;
+}
+
+function runStoryboard() {
+  const input = document.getElementById('tryInput').value.trim();
+  if (!input) return;
+
+  const btn = document.getElementById('tryBtn');
+  btn.disabled = true;
+  btn.classList.add('loading');
+  btn.textContent = 'Generating';
+
+  setTimeout(() => {
+    const sentences = parseSentences(input);
+    const cuts = sentences.slice(0, 8); // 최대 8컷
+
+    const count = cuts.length;
+    document.getElementById('cutCount').textContent = count;
+
+    // 열 수 결정
+    const panels = document.getElementById('sbPanels');
+    panels.className = 'sb-panels';
+    if (count <= 2) panels.classList.add('cols-2');
+    else if (count === 3) panels.classList.add('cols-3');
+    else panels.classList.add('cols-4');
+
+    panels.innerHTML = cuts.map((s, i) => buildPanel(i + 1, s, i * 80)).join('');
+
+    // 상태 전환
+    document.getElementById('tryEmpty').style.display = 'none';
+    const result = document.getElementById('sbResult');
+    result.classList.add('show');
+
+    btn.disabled = false;
+    btn.classList.remove('loading');
+    btn.textContent = 'Generate →';
+
+    ScrollTrigger.refresh();
+  }, 900);
+}
+
+function resetStoryboard() {
+  document.getElementById('sbResult').classList.remove('show');
+  document.getElementById('tryEmpty').style.display = '';
+  document.getElementById('sbPanels').innerHTML = '';
+  document.getElementById('tryInput').value = '';
+  document.getElementById('cutCount').textContent = '0';
+}
+</script>
+</body>
+</html>
