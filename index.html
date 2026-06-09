@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -1428,7 +1429,7 @@ function buildPanel(cut, sentence, delay) {
     </div>`;
 }
 
-function runStoryboard() {
+async function runStoryboard() {
   const input = document.getElementById('tryInput').value.trim();
   if (!input) return;
 
@@ -1437,33 +1438,64 @@ function runStoryboard() {
   btn.classList.add('loading');
   btn.textContent = 'Generating';
 
-  setTimeout(() => {
-    const sentences = parseSentences(input);
-    const cuts = sentences.slice(0, 8); // 최대 8컷
+  try {
+    const res = await fetch('/api/storyboard', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ scenario: input }),
+    });
+    const data = await res.json();
 
-    const count = cuts.length;
-    document.getElementById('cutCount').textContent = count;
+    if (!res.ok || data.error) {
+      fallbackStoryboard(input);
+      return;
+    }
+    renderPanels(data.cuts);
 
-    // 열 수 결정
-    const panels = document.getElementById('sbPanels');
-    panels.className = 'sb-panels';
-    if (count <= 2) panels.classList.add('cols-2');
-    else if (count === 3) panels.classList.add('cols-3');
-    else panels.classList.add('cols-4');
-
-    panels.innerHTML = cuts.map((s, i) => buildPanel(i + 1, s, i * 80)).join('');
-
-    // 상태 전환
-    document.getElementById('tryEmpty').style.display = 'none';
-    const result = document.getElementById('sbResult');
-    result.classList.add('show');
-
+  } catch (err) {
+    fallbackStoryboard(input);
+  } finally {
     btn.disabled = false;
     btn.classList.remove('loading');
     btn.textContent = 'Generate →';
+  }
+}
 
-    ScrollTrigger.refresh();
-  }, 900);
+function renderPanels(cuts) {
+  const count = cuts.length;
+  document.getElementById('cutCount').textContent = count;
+
+  const panels = document.getElementById('sbPanels');
+  panels.className = 'sb-panels';
+  if (count <= 2) panels.classList.add('cols-2');
+  else if (count === 3) panels.classList.add('cols-3');
+  else panels.classList.add('cols-4');
+
+  panels.innerHTML = cuts.map((c, i) => `
+    <div class="sb-panel" style="animation-delay:${i * 80}ms">
+      <div class="sp-vis ${c.shot.toLowerCase()}">
+        <div class="sp-corner"></div>
+      </div>
+      <div class="sp-meta">
+        <span class="sp-cut">CUT ${String(c.cut).padStart(2,'0')}</span>
+        <span class="sp-shot">${c.label}</span>
+        <span class="sp-lens">${c.lens} · ${c.move}</span>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('tryEmpty').style.display = 'none';
+  document.getElementById('sbResult').classList.add('show');
+  ScrollTrigger.refresh();
+}
+
+function fallbackStoryboard(input) {
+  const sentences = parseSentences(input);
+  const cuts = sentences.slice(0, 8).map((s, i) => {
+    const { shot, label, lens } = inferShot(s);
+    const move = inferMove(s);
+    return { cut: i + 1, shot, label, lens, move };
+  });
+  renderPanels(cuts);
 }
 
 function resetStoryboard() {
